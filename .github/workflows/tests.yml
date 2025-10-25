@@ -1,4 +1,4 @@
-name: Playwright Tests
+name: Playwright Tests with GAD
 
 on:
   push:
@@ -11,15 +11,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repo
+      - name: Checkout test repo
         uses: actions/checkout@v4
+
+      - name: Checkout GAD backend
+        uses: actions/checkout@v4
+        with:
+          repository: piotrpinderak/gad-app
+          path: gad-app
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install dependencies
+      - name: Install GAD dependencies
+        working-directory: ./gad-app
+        run: npm ci
+
+      - name: Start GAD backend
+        working-directory: ./gad-app
+        run: |
+          nohup node server.js &
+          sleep 5
+
+      - name: Install test dependencies
         run: npm ci
 
       - name: Install Playwright browsers
